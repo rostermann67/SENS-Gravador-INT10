@@ -1,0 +1,30 @@
+{
+  "name": "SENS Supervisório R5 · 4 relés",
+  "version": "INT10 RV08.10-DEV · r5-high",
+  "new_install_prompt_erase": true,
+  "new_install_improv_wait_time": 0,
+  "builds": [
+    {
+      "chipFamily": "ESP32",
+      "parts": [
+        {
+          "path": "firmware/firmware.ino.bootloader.bin",
+          "offset": 4096
+        },
+        {
+          "path": "firmware/firmware.ino.partitions.bin",
+          "offset": 32768
+        },
+        {
+          "path": "firmware/boot_app0.bin",
+          "offset": 57344
+        },
+        {
+          "path": "firmware/r5-high.bin",
+          "offset": 65536
+        }
+      ],
+      "improv": true
+    }
+  ]
+}
