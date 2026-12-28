@@ -62,7 +62,7 @@ details.config-group>summary{font-weight:800;color:#176b3a;cursor:pointer}
 .wiring-button:hover,.wiring-button:focus-visible{background:#daefe3;color:#124831}
 #wiringDialog{width:min(820px,calc(100% - 24px));max-height:90vh;padding:18px;border:1px solid #c8dbcf;border-radius:12px;color:#194134;background:#fff}
 #wiringDialog::backdrop{background:#112d25a8}
-#wiringDialog img{display:block;max-width:100%;max-height:52vh;margin:12px auto;object-fit:contain}
+#wiringDialog img{display:block;max-width:100%;max-height:68vh;margin:12px auto;object-fit:contain}
 #wiringDialog header{display:flex;align-items:center;justify-content:space-between;gap:8px;background:transparent;color:inherit;padding:0}
 #wiringDialog h2{margin:0}
 #wiringSignals{display:flex;flex-wrap:wrap;gap:4px 24px;padding-left:20px;font-size:.84rem}
@@ -2844,7 +2844,7 @@ function installWiringHelp(){
   const i2c=()=>["SDA → "+pin("isda"),"SCL → "+pin("iscl"),"GND comum"];
   const uart=(rx,tx)=>["TX do módulo → "+pin(rx)+" (RX)","RX do módulo → "+pin(tx)+" (TX)","GND comum"];
   const i2cFiles={s_bmp180:"bmp180.jpg",s_bmp388:"bmp388.png",s_bh1750:"bh1750.png"};
-  const mqFiles={"MQ-3":"mq3.jpg","MQ-7":"mq7.png","MQ-135":"mq135.jpg"};
+
   const conditioned="Se o módulo for alimentado em 5 V, confirme o nível da saída e condicione o sinal antes de ligá-lo à entrada de 3,3 V. O desenho de referência pode mostrar outra montagem.";
   const diagram=(label,src,signals,notice,caption="")=>({label,src,signals,notice,caption});
 
@@ -2859,14 +2859,14 @@ function installWiringHelp(){
         return [diagram("BME680 · I²C","bme680-zip.jpg",[...i2c(),"SDO → GND para endereço 0x76, se disponível"],"O desenho mostra SDO em 3,3 V (0x77). Este firmware usa 0x76. Confira os seletores do seu módulo.")];
       case "s_dht22":
         return [
-          diagram("DHT22 principal","dht22.png",["OUT → "+pin("dhtpin"),"VCC → 3V3","GND comum"],"Confira a ordem dos pinos. Um DHT22 sem placa pode precisar de pull-up de dados para 3V3."),
-          ...dhtAdditionalSlots().map(slot=>diagram(yfRaw(slot,"id").replace(/_TEMP$/,""),"dht22.png",
+          diagram("DHT22 principal","dht22-1ac4c060.jpg",["OUT → "+pin("dhtpin"),"VCC → 3V3","GND comum"],"Confira a ordem dos pinos. Um DHT22 sem placa pode precisar de pull-up de dados para 3V3."),
+          ...dhtAdditionalSlots().map(slot=>diagram(yfRaw(slot,"id").replace(/_TEMP$/,""),"dht22-1ac4c060.jpg",
             ["OUT → GPIO"+yfRaw(slot,"gpio"),"VCC → 3V3","GND comum"],
             "Cada DHT22 adicional usa seu próprio fio de dados. A imagem é de um módulo individual."))
         ];
       case "dsMode":{
         const options=[
-          diagram("Uma sonda","ds18b20-1.png",["DQ → "+pin("dspin"),"VDD → 3V3","GND comum","Pull-up de 4,7 kΩ entre DQ e 3V3"],"Confira a pinagem da sonda pelo fabricante."),
+          diagram("Uma sonda","ds18b20-1-bd7cfac5.jpg",["DQ → "+pin("dspin"),"VDD → 3V3","GND comum","Pull-up de 4,7 kΩ entre DQ e 3V3"],"Confira a pinagem da sonda pelo fabricante."),
           diagram("Duas sondas","ds18b20-2.png",["DQ das duas sondas → "+pin("dspin"),"VDD → 3V3","GND comum","Um pull-up de 4,7 kΩ por barramento"],"As sondas compartilham o fio de dados."),
           diagram("Várias sondas","ds18b20-varios.png",["DQ das sondas → "+pin("dspin"),"VDD → 3V3","GND comum","Um pull-up de 4,7 kΩ por barramento"],"Em AUTO, a identificação de cada sonda usa seu ROM.")
         ];
@@ -2875,9 +2875,9 @@ function installWiringHelp(){
         return options;
       }
       case "s_thermok":
-        return [diagram("MAX6675","max6675.jpg",["SCK → "+pin("ksck"),"CS → "+pin("kcs"),"SO → "+pin("kso"),"GND comum"],"Confira a alimentação do módulo e respeite a polaridade do termopar.")];
+        return [diagram("MAX6675","max6675-fe6f4118.jpg",["SCK → "+pin("ksck"),"CS → "+pin("kcs"),"SO → "+pin("kso"),"GND comum"],"Confira a alimentação do módulo e respeite a polaridade do termopar.")];
       case "s_gps":
-        return [diagram("UART","gps-zip.jpg",uart("grx","gtx"),"Confira a alimentação e os níveis lógicos do seu módulo GPS.")];
+        return [diagram("UART","gps-zip-6f6d39cb.jpg",uart("grx","gtx"),"Confira a alimentação e os níveis lógicos do seu módulo GPS.")];
       case "s_t6613":{
         const legacy=diagram("UART","referencia-mh-z14a.jpg",uart("crx","ctx"),"O desenho mostra um MH-Z14A como referência de UART. Use a pinagem, a alimentação e os níveis lógicos do seu T6613.");
         const ads=diagram("Analógico com ADS1115","t6613-ads1115.png",
@@ -2887,7 +2887,7 @@ function installWiringHelp(){
       case "s_yfs201":{
         const units=yfSlots.length?yfSlots.map(slot=>[yfRaw(slot,"model"),yfRaw(slot,"id"),yfRaw(slot,"gpio")]):
           [[$("yf_model").value,"","23"]];
-        return units.map(([model,id,gpio])=>diagram([model,id].filter(Boolean).join(" · "),"yf-s201.png",
+        return units.map(([model,id,gpio])=>diagram([model,id].filter(Boolean).join(" · "),"yf-s201-fdab4a5e.jpg",
           ["Sinal de pulsos → condicionamento → GPIO"+gpio,"GND comum"],conditioned,
           model==="YF-S201"?"":"A imagem mostra o YF-S201 como referência da interface de pulso. Confira a pinagem do "+model+"."));
       }
@@ -2895,10 +2895,10 @@ function installWiringHelp(){
         const slots=mqSlots();
         const units=slots.length?slots.map(slot=>[yfRaw(slot,"model"),yfRaw(slot,"id"),yfRaw(slot,"if"),yfRaw(slot,"gpio")]):
           [[$("mqModel").value,"","10","32"]];
-        return units.map(([model,id,source,gpio])=>diagram([model,id].filter(Boolean).join(" · "),mqFiles[model]||"mq3.jpg",
+        return units.map(([model,id,source,gpio])=>diagram([model,id].filter(Boolean).join(" · "),"mq3-36d122f3.jpg",
           source==="11"?["AO → divisor, se necessário → AIN"+gpio+" do ADS1115",...i2c()]:
             ["AO → divisor, se necessário → GPIO"+gpio,"GND comum"],conditioned,
-          mqFiles[model]?"":"A imagem mostra o MQ-3 como referência da interface analógica. Confira os rótulos e a alimentação do "+model+"."));
+          model==="MQ-3"?"":"A imagem mostra o MQ-3 como referência da interface analógica. Confira os rótulos e a alimentação do "+model+"."));
       }
       case "lcdPanel":
         if($("lcdModel").value==="oled")return [diagram("OLED SSD1306 · I²C","ssd1306.svg",[...i2c(),"VCC → 3,3 V em módulo compatível"],"Desligue a placa antes de conectar. Confira os rótulos e os resistores de pull-up a 3,3 V.","Diagrama funcional. Os GPIOs configurados estão acima.")];
@@ -2915,13 +2915,13 @@ function installWiringHelp(){
         const input=Number($("aq1pin").value);
         const signal="AO → ";
         const route=input<=3?[signal+"AIN"+input+" do ADS1115",...i2c()]:[signal+"GPIO"+input,"GND comum"];
-        return [diagram("Solo capacitivo","solo-capacitivo-esp32.jpg",route,"Use a entrada selecionada no gravador. Calibre no substrato seco e úmido.")];
+        return [diagram("Solo capacitivo","solo-capacitivo-esp32-60b333e1.jpg",route,"Use a entrada selecionada no gravador. Calibre no substrato seco e úmido.")];
       }
       case "s_aq2": {
         const input=Number($("aq2pin").value);
         const signal="A → ";
         const route=input<=3?[signal+"AIN"+input+" do ADS1115",...i2c()]:[signal+"GPIO"+input,"GND comum"];
-        return [diagram("TDS KS0429","tds-ks0429-esp32.jpg",route,"Para a curva do KS0429, use a saída analógica de até 2,3 V, sem divisor. A curva usa a referência de 25 °C.")];
+        return [diagram("TDS KS0429","tds-ks0429-esp32-682f2b2a.jpg",route,"Para a curva do KS0429, use a saída analógica de até 2,3 V, sem divisor. A curva usa a referência de 25 °C.")];
       }
       case "s_aq3": {
         const input=Number($("aq3pin").value);
