@@ -232,42 +232,50 @@ body>header{background:white;color:#153350;border-top:8px solid #174566}body>hea
 <section class="card">
 <div class="step">ETAPA 2 — INSTALAÇÃO</div><h2>Instale o SENS</h2>
 <p>RV08.10-DEV · Horímetro e fila de eventos por saída. Se já instalou esta versão, siga para a Etapa 3.</p>
-<p class="note">Placa SENS já configurada com partição no_ota? Use a <a href="atualizar.html" target="_blank" rel="noopener">atualização com verificação das partições</a> para NORMAL, R4 ou R5. Depois volte a esta página.</p>
-<p class="cuidado">Os dois primeiros botões usam o perfil NORMAL (GPIO26 ativo alto). Para quatro relés, abra Supervisório abaixo. Para começar do zero, marque “Erase device” somente se desejar apagar todos os dados. Para preservar, deixe desmarcado.</p>
-<label><input type="checkbox" id="seguro"> Desconectei as cargas e conferi o perfil e a polaridade.</label>
-<fieldset id="instalacao" disabled style="border:0;padding:12px 0;min-width:0">
-<div class="actions">
-<esp-web-install-button manifest="manifest-catalogo2-18-do-zero.json?v=int10-dev"><button slot="activate">INSTALAR SENS DO ZERO</button></esp-web-install-button>
-<esp-web-install-button manifest="manifest-catalogo2-18-preservar.json?v=int10-dev"><button slot="activate">ATUALIZAR — PRESERVAR DADOS</button></esp-web-install-button>
-<details class="config-group">
-<summary>Supervisório M79 · ESP32 clássico</summary>
-<p class="smallnote">O firmware de instalação já inclui o Supervisório. Para usá-lo, selecione envio por URL. Para vincular automaticamente uma placa, abra o Gravador pelo menu SENS → Supervisório → Abrir Gravador vinculado, na planilha.</p>
-<p class="smallnote">No firmware padrão, a Saída 1 usa GPIO26 em nível alto quando o pino estiver livre. O acionamento depende de uma regra habilitada na plataforma.</p>
-<details class="config-group">
-<summary>Firmware para 4 relés · R5 e R4 · ativo alto ou baixo</summary>
-<p class="smallnote"><b>R5 · Supervisório independente</b> — publique o receptor INT10 RV08.10 antes de gravar. As quatro saídas enviam o estado no mesmo lote.</p>
-<div class="actions">
-<esp-web-install-button manifest="manifest-supervisorio-r5-ativo-alto.json?v=int10-dev"><button slot="activate">GRAVAR R5 · 4 RELÉS · ATIVO ALTO</button></esp-web-install-button>
-<esp-web-install-button manifest="manifest-supervisorio-r5-ativo-baixo.json?v=int10-dev"><button slot="activate">GRAVAR R5 · 4 RELÉS · ATIVO BAIXO</button></esp-web-install-button>
-</div>
-<p class="smallnote"><b>R4 · Informes individuais</b></p>
-<p class="smallnote">Saídas 1–4: GPIO26, GPIO25, GPIO27 e GPIO14. Selecione a polaridade da placa de relés. Na atualização de um ESP32 já configurado, deixe “Erase device” desmarcado. Faça o primeiro teste com a carga final desconectada.</p>
-<div class="actions">
-<esp-web-install-button manifest="manifest-supervisorio-rele-ativo-alto.json?v=int10-dev"><button slot="activate">GRAVAR R4 · 4 RELÉS · ATIVO ALTO</button></esp-web-install-button>
-<esp-web-install-button manifest="manifest-supervisorio-rele-ativo-baixo.json?v=int10-dev"><button slot="activate">GRAVAR R4 · 4 RELÉS · ATIVO BAIXO</button></esp-web-install-button>
-</div>
-</details>
-<esp-web-install-button manifest="manifest-supervisorio-m79-recuperar.json?v=int10-dev"><button slot="activate">RECUPERAR BOOT · NORMAL</button></esp-web-install-button>
-<p class="smallnote">Para recuperar de “invalid header”, use Recuperar boot e deixe “Erase device” desmarcado.</p>
-</details>
-<div style="margin-top:8px;font-size:.88rem;line-height:1.35">
-  <strong>ATUALIZAR — PRESERVAR DADOS:</strong> mantém NVS/identidade do equipamento
-  (Epoch, próximo Seq e configurações). Se o gravador apresentar uma opção de apagar
-  dados, escolha <strong>NÃO APAGAR / manter dados</strong>.
-</div>
-</div>
+<div id="instalacao">
+<label class="checkitem"><input type="checkbox" id="usarSupervisao" autocomplete="off" aria-controls="reles"> Usar Supervisório</label>
+<p id="escolha" class="note" aria-live="polite"></p>
+<fieldset id="normal" style="border:0;padding:0;min-width:0">
+<div class="actions"><esp-web-install-button manifest="manifest-catalogo2-18-do-zero.json?v=int10-dev"><button slot="activate">INSTALAR SENS DO ZERO</button></esp-web-install-button><esp-web-install-button manifest="manifest-catalogo2-18-preservar.json?v=int10-dev"><button slot="activate">ATUALIZAR — PRESERVAR DADOS</button></esp-web-install-button></div>
 </fieldset>
-<script>document.querySelector('#seguro').onchange=e=>document.querySelector('#instalacao').disabled=!e.target.checked</script>
+<fieldset id="reles" hidden disabled style="border:0;padding:0;min-width:0">
+<h3>Supervisório · ESP32 clássico</h3>
+<p>Quatro saídas nos GPIOs 26, 25, 27 e 14. Escolha a polaridade do seu módulo.</p>
+<p><b>R5</b> envia o estado das quatro saídas em conjunto.</p>
+<div class="actions"><esp-web-install-button manifest="manifest-supervisorio-r5-ativo-alto.json?v=int10-dev"><button slot="activate">GRAVAR R5 · 4 RELÉS · ATIVO ALTO</button></esp-web-install-button><esp-web-install-button manifest="manifest-supervisorio-r5-ativo-baixo.json?v=int10-dev"><button slot="activate">GRAVAR R5 · 4 RELÉS · ATIVO BAIXO</button></esp-web-install-button></div>
+<p><b>R4</b> envia o estado de cada saída separadamente.</p>
+<div class="actions"><esp-web-install-button manifest="manifest-supervisorio-rele-ativo-alto.json?v=int10-dev"><button slot="activate">GRAVAR R4 · 4 RELÉS · ATIVO ALTO</button></esp-web-install-button><esp-web-install-button manifest="manifest-supervisorio-rele-ativo-baixo.json?v=int10-dev"><button slot="activate">GRAVAR R4 · 4 RELÉS · ATIVO BAIXO</button></esp-web-install-button></div>
+</fieldset>
+<p class="cuidado">Desconecte as cargas antes de conectar o USB. Marque “Erase device” somente se quiser apagar todos os dados.</p>
+<details id="manutencao" class="config-group"><summary>Manutenção de placa já configurada</summary>
+<p><a href="atualizar.html" target="_blank" rel="noopener">Verificar partições e atualizar mantendo a configuração</a> · NORMAL, R4 ou R5. Mantenha o perfil original da placa.</p>
+<div id="bootNormal"><p>Erro “invalid header” no perfil NORMAL? Deixe “Erase device” desmarcado.</p><esp-web-install-button manifest="manifest-supervisorio-m79-recuperar.json?v=int10-dev"><button slot="activate">RECUPERAR BOOT · NORMAL</button></esp-web-install-button></div></details>
+</div>
+<script>
+(()=>{
+ const root=document.getElementById("instalacao"), mode=root.querySelector("#usarSupervisao");
+ function update(){
+   const sup=mode.checked;
+   root.querySelector("#normal").inert=root.querySelector("#normal").disabled=sup;
+   root.querySelector("#reles").disabled=root.querySelector("#reles").hidden=!sup;
+   root.querySelector("#bootNormal").hidden=sup;
+   root.querySelector("#bootNormal button").disabled=sup;
+   root.querySelector("#manutencao").open=false;
+   root.querySelector("#escolha").textContent=sup?"Supervisório selecionado. A instalação padrão está bloqueada.":"Perfil NORMAL · GPIO26 ativo alto. Marque a caixa para acessar os perfis de quatro relés.";
+ }
+ mode.addEventListener("change",update);
+ window.addEventListener("pageshow",update);
+ update();
+ root.addEventListener("click",e=>{
+   const el=e.target.closest("esp-web-install-button");
+   if(!el)return;
+   const label=el.querySelector("button").textContent;
+   if(Boolean(el.closest("#reles"))!==mode.checked || !confirm(label+"\n\nConfirme que as cargas estão desconectadas e que o perfil e a polaridade estão corretos. A placa pode acionar saídas ao reiniciar. Continuar?")){
+     e.preventDefault();e.stopImmediatePropagation();
+   }
+ },true);
+})();
+</script>
 </section>
 
 <section class="card">
