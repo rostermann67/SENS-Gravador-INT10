@@ -83,12 +83,31 @@ export class SensImprov {
       }
     }
   }
+  async provisionKey(key){
+    if(!/^[a-f0-9]{64}$/.test(key)||this.pending||this.keyAck)throw Error("Vínculo indisponível.");
+    try{
+      await new Promise((resolve,reject)=>{
+        const timer=setTimeout(()=>reject(Error("Sem confirmação.")),10000);
+        this.keyAck=line=>{
+          if(line==="SENSSUP|OK|REINICIANDO"){clearTimeout(timer);resolve();}
+          if(line.startsWith("SENSSUP|ERR|")){clearTimeout(timer);reject(Error("Chave recusada."));}
+        };
+        this.writer.write(new TextEncoder().encode("@SENSSUP|KEY|"+key+"\n")).catch(e=>{clearTimeout(timer);reject(e)});
+      });
+    }finally{this.keyAck=null;}
+  }
   async readLoop() {
+    let line="";
     try{
       while(this.running){
         const {value,done}=await this.reader.read(); if(done) break;
         if(!value) continue;
         for(const b of value){
+          if(this.keyAck){
+            if(b===10){this.keyAck(line.trim());line="";}
+            else line=(line+String.fromCharCode(b)).slice(-160);
+            continue;
+          }
           // LF e logs ASCII podem coexistir na UART; procuramos sempre a assinatura IMPROV.
           if(this.buf.length===0 && b===10) continue;
           this.buf.push(b);

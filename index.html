@@ -83,11 +83,21 @@ details.config-group>summary{font-weight:800;color:#176b3a;cursor:pointer}
 #modeNote,#displayInfo{grid-column:1/-1;padding:12px 16px;border-left:4px solid #187543;background:#eef7ef;line-height:1.5}
 #lcdRows .lcdFields small{grid-column:1/-1}
 #lcdRows.oled code{background:#07131c;color:#c6efff;border:3px solid #243f51}
-body>header{background:white;color:#153350;border-top:8px solid #174566}body>header h1{color:#174566}.cuidado{background:#fff2cc;padding:14px;border-left:4px solid #d69b22;line-height:1.45}a{color:#076755}</style>
+body>header{background:white;color:#153350;border-top:8px solid #174566}body>header h1{color:#174566}.cuidado{background:#fff2cc;padding:14px;border-left:4px solid #d69b22;line-height:1.45}a{color:#076755}main.vinculando>section{display:none!important}</style>
 </head>
 <body>
 <header><h1>SENS Instrumentação · INT10</h1><div>Instalação e configuração de equipamentos SENS</div><div style="margin-top:7px;font-size:.9rem;opacity:.9">CATÁLOGO2.18 · RV08.10-DEV · OLED SSD1306 e LCD 2004A/1602 I²C BUFFER-R03 · Supervisório</div></header>
 <main><p class="cuidado"><b>Bancada experimental · ESP32 clássico de 4 MB</b><br>Desconecte as cargas antes de usar o USB. Ao reiniciar, a placa pode retomar as regras locais.</p>
+<div class="card" id="linkCard" hidden>
+<div class="step">SUPERVISÓRIO · EQUIPAMENTO JÁ CONFIGURADO</div>
+<h2 id="linkTitle"></h2>
+<p>Vamos conferir o serial e o endereço da plataforma por USB. Somente a chave de vínculo será atualizada. Sensores, pinos, Wi-Fi, projeto e local permanecem na placa.</p>
+<label><input id="safeLink" type="checkbox"> Desconectei as cargas. A placa reiniciará após receber a chave.</label>
+<div class="actions"><button id="linkOnly" disabled>Conectar e conferir ESP32</button></div>
+<div class="status" id="linkStatus" aria-live="polite">Conecte a placa pelo USB e feche outros monitores seriais.</div>
+<p><button id="manualLink">Configurar equipamento manualmente</button></p>
+<small>Use a configuração completa para placas novas ou para alterar sensores e endereço.</small>
+</div>
 <section class="card" id="preconfigCard">
 <div class="step">ETAPA 1 — CONFIGURAÇÃO DO EQUIPAMENTO</div><h2>Configure o SENS antes de instalar</h2>
 <p class="note">Os campos abaixo serão gravados na NVS do ESP32 após a instalação. A Rev.15D2.3 recebe a configuração completa em uma transação lógica, persiste somente no COMMIT e confirma pela releitura da própria NVS.</p>
@@ -105,7 +115,7 @@ body>header{background:white;color:#153350;border-top:8px solid #174566}body>hea
 <details class="config-group" id="sensorCatalog"><summary>CATÁLOGO DE SENSORES</summary><div class="catalog-grid">
 
 
-<details class="config-group catalog-menu" data-control="s_dht22"><summary>DHT22 <span class="catalog-state"></span><span class="catalog-quantity">Temperatura • Umidade</span></summary><label class="checkitem"><input type="checkbox" id="s_dht22" checked> Usar DHT22</label><div class="config-grid"><label>GPIO de dados<select id="dhtpin"><option value="4" selected>GPIO4</option><option value="13">GPIO13</option><option value="14">GPIO14</option><option value="16">GPIO16</option><option value="17">GPIO17</option><option value="18">GPIO18</option><option value="19">GPIO19</option><option value="21">GPIO21</option><option value="22">GPIO22</option><option value="23">GPIO23</option><option value="25">GPIO25</option><option value="26">GPIO26</option><option value="27">GPIO27</option><option value="32">GPIO32</option><option value="33">GPIO33</option></select></label><label>Intervalo de leitura (ms)<input id="i_dht" type="number" min="100" max="3600000" value="5000"></label></div><div class="config-grid"><label>ID manual do DHT22 adicional (opcional)<input id="dhtManualId" maxlength="27" placeholder="Ex.: DHT_ENTRADA"></label></div>
+<details class="config-group catalog-menu" data-control="s_dht22"><summary>DHT22 <span class="catalog-state"></span><span class="catalog-quantity">Temperatura • Umidade</span></summary><label class="checkitem"><input type="checkbox" id="s_dht22"> Usar DHT22</label><div class="config-grid"><label>GPIO de dados<select id="dhtpin"><option value="4" selected>GPIO4</option><option value="13">GPIO13</option><option value="14">GPIO14</option><option value="16">GPIO16</option><option value="17">GPIO17</option><option value="18">GPIO18</option><option value="19">GPIO19</option><option value="21">GPIO21</option><option value="22">GPIO22</option><option value="23">GPIO23</option><option value="25">GPIO25</option><option value="26">GPIO26</option><option value="27">GPIO27</option><option value="32">GPIO32</option><option value="33">GPIO33</option></select></label><label>Intervalo de leitura (ms)<input id="i_dht" type="number" min="100" max="3600000" value="5000"></label></div><div class="config-grid"><label>ID manual do DHT22 adicional (opcional)<input id="dhtManualId" maxlength="27" placeholder="Ex.: DHT_ENTRADA"></label></div>
 <div class="actions"><button type="button" id="addDht">ADICIONAR DHT22</button></div>
 <p class="smallnote" id="dhtStatus" role="status">Cada unidade adicional usa um GPIO e dois slots, um por grandeza.</p><div id="dhtInstances"></div>
 </details>
@@ -380,12 +390,58 @@ body>header{background:white;color:#153350;border-top:8px solid #174566}body>hea
 </main><footer>SENS Instrumentação · INT10 • SENS Plataforma</footer>
 
 <script type="module">
-import {SensImprov} from './sens-improv.js?v=int10-rpc1';
+import {SensImprov} from './sens-improv.js?v=int10-link2';
 
 const $=id=>document.getElementById(id);
 let improv=null, port=null;
 let monitorPort=null, monitorReader=null, monitorRunning=false;
 
+function iniciarVinculoUSB(){
+  const alvo=enrollment, main=document.querySelector("main");
+  main.classList.add("vinculando");
+  $("linkCard").hidden=false;
+  $("linkTitle").textContent=alvo.nome+" · "+alvo.serial;
+  const btn=$("linkOnly"), safe=$("safeLink"), manual=$("manualLink");
+  safe.onchange=()=>btn.disabled=!safe.checked;
+  manual.onclick=()=>{
+    if(!confirm("A configuração completa pode substituir os sensores e pinos atuais. O formulário não é uma cópia da placa. Continuar?"))return;
+    main.classList.remove("vinculando");
+    $("linkCard").hidden=true;
+  };
+  btn.onclick=async()=>{
+    if(!safe.checked||!enrollment||btn.disabled)return;
+    btn.disabled=safe.disabled=manual.disabled=true;
+    let client, enviado=false;
+    const status=(msg,kind="")=>setStatus("linkStatus",msg,kind);
+    try{
+      const port=await navigator.serial.requestPort();
+      client=new SensImprov(port);
+      status("Lendo a identificação da placa…");
+      await client.open();
+      await new Promise(r=>setTimeout(r,2400));
+      await client.initialize();
+      const [,serial]=await client.sensGetIdentity();
+      if(serial!==alvo.serial)throw Error("Serial diferente. Conecte "+alvo.serial+".");
+      const text=await client.sensGetConfig();
+      const cfg=parseRuntime(text.slice(0,text.lastIndexOf(";")+1));
+      if(!cfg.url)throw Error("A placa não informou o endereço completo. Confira a configuração antes de prosseguir.");
+      if(cfg.url.replace(/\/$/,"")!==alvo.web)throw Error("A URL da placa difere da URL do vínculo. Confira a implantação na planilha. A placa foi preservada.");
+      if(!confirm("Serial e URL conferidos. Atualizar só a chave de "+serial+" e reiniciar a placa com as cargas desconectadas?")){
+        status("Cancelado. Nenhuma chave enviada.");return;
+      }
+      enviado=true;
+      status("Aguardando confirmação da placa…");
+      await client.provisionKey(alvo.token);
+      enrollment=null;
+      status("Chave aceita. A placa está reiniciando. Consulte a situação do vínculo na planilha e confira a revisão das saídas antes de reconectar as cargas.","ok");
+    }catch(e){
+      status(enviado?"Sem confirmação da chave. Consulte o vínculo na planilha antes de tentar novamente.":(e.name==="NetworkError"?"Porta indisponível. Feche outros gravadores e monitores USB.":e.message)+" Nenhuma chave enviada.","err");
+    }finally{
+      if(client)await client.close();
+      if(!enviado){safe.disabled=manual.disabled=false;btn.disabled=!safe.checked;}
+    }
+  };
+}
 function readEnrollment(){
   if(!location.hash.startsWith("#sens="))return null;
   try{
@@ -2931,6 +2987,7 @@ if(enrollment){
     $("name").value=enrollment.nome;
     $("serial").value=enrollment.serial;
     for(const id of ["name","serial","platformUrl"])$(id).readOnly=true;
+    iniciarVinculoUSB();
     const sensores=c&&mesmoEquipamento?"Confira os sensores e pinos já guardados.":"Selecione os sensores e confira os pinos deste equipamento.";
     setStatus("saved",`Vínculo preparado para ${enrollment.nome} · ${enrollment.serial}.
 ${sensores} Com o firmware instalado, vá direto à Etapa 3. A configuração será guardada ao gravar.`,"ok");
