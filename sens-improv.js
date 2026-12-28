@@ -35,7 +35,7 @@ export class SensImprov {
     if(this.pending) throw new Error("Comando Improv anterior ainda em andamento.");
     return await new Promise(async (resolve,reject)=>{
       const timer=setTimeout(()=>{
-        this.pending=null; reject(new Error("Tempo esgotado aguardando resposta do ESP32."));
+        this.pending=null; reject(new Error("Tempo esgotado na leitura do ESP32 (comando 0x"+command.toString(16)+")."));
       },timeout);
       this.pending={command,resolve,reject,timer,multi,results:[]};
       try{await this.send(TYPE_RPC,[command,data.length,...data]);}
@@ -54,7 +54,7 @@ export class SensImprov {
   }
   handleFrame(frame) {
     if(frame.length<10) return;
-    const type=frame[7], len=frame[8], data=frame.slice(9,9+len);
+    const type=frame[7], len=frame.length-10, data=frame.slice(9,9+len);
     const got=frame[9+len], calc=this.checksum(frame.slice(0,9+len));
     if(got!==calc) return;
     if(type===TYPE_STATE){this.state=data[0]; return;}
@@ -98,7 +98,14 @@ export class SensImprov {
           }
 
           if(this.buf.length>=9){
-            const total=10+this.buf[8]; // header(9) + data + checksum; LF fica fora
+            // RV08.10 envia 253–255 bytes de texto + 3 bytes RPC.
+            // O comprimento externo volta a 0–2. Validar os dois tamanhos internos.
+            const bfr=this.buf;
+            let total=10+bfr[8];
+            if(bfr[7]===TYPE_RPC_RESULT && bfr[8]<=2 && this.pending?.command===CMD_SENS_GET_CONFIG && bfr[9]===CMD_SENS_GET_CONFIG){
+              if(bfr.length<12) continue;
+              if(bfr[11]+3===256+bfr[8] && ((bfr[11]+1)&255)===bfr[10]) total+=256;
+            } // header(9) + data + checksum; LF fica fora
             if(this.buf.length>=total){
               const f=this.buf.splice(0,total);
               this.handleFrame(f);

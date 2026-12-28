@@ -380,7 +380,7 @@ body>header{background:white;color:#153350;border-top:8px solid #174566}body>hea
 </main><footer>SENS Instrumentação · INT10 • SENS Plataforma</footer>
 
 <script type="module">
-import {SensImprov} from './sens-improv.js?v=rev04e-lux-total';
+import {SensImprov} from './sens-improv.js?v=int10-rpc1';
 
 const $=id=>document.getElementById(id);
 let improv=null, port=null;
@@ -2073,21 +2073,23 @@ async function readDeviceBasics(){
     if(enrollment?.serial && serial!==enrollment.serial)throw new Error("A placa conectada tem outro serial.");
     const selected=$("serial").value.trim();
     if(selected && selected!==serial && !confirm("A placa conectada tem outro serial. Preencher com os dados desta placa?"))return;
-    const runtime=parseRuntime(await client.sensGetConfig());
-    if(!name||!serial||!Object.hasOwn(runtime,"url"))throw new Error("A configuração básica da placa não pôde ser lida.");
+    const basic=await client.sensGetConfig();
+    // A placa pode limitar o texto a 255 bytes. Ignorar o último campo incompleto.
+    const runtime=parseRuntime(basic.slice(0,basic.lastIndexOf(";")+1));
+    if(!name||!serial||!Object.hasOwn(runtime,"project")||!Object.hasOwn(runtime,"location"))throw new Error("A configuração básica da placa não pôde ser lida.");
     if(!enrollment?.serial){
       $("name").value=name;
       $("serial").value=serial;
     }
     refreshAirInputs();
-    destinationUI(runtime.url==="LOCAL");
+    if(runtime.url && !enrollment)destinationUI(runtime.url==="LOCAL");
     if(runtime.url==="LOCAL"){runtime.url="";if(!enrollment)$("platformUrl").value="";}
     for(const [id,value] of [["project",runtime.project],["location",runtime.location],["platformUrl",runtime.url]]){
       if(value&&!$(id).readOnly)$(id).value=value;
     }
-    setStatus("saved","Dados básicos lidos do ESP32. Confira os campos e os sensores antes de guardar a configuração.","ok");
+    setStatus("saved","Dados básicos lidos do ESP32. A leitura não importa a lista de sensores. Confira os campos e os sensores antes de guardar a configuração.","ok");
   }catch(e){
-    setStatus("saved","Leitura do ESP32: "+(e.message||String(e)),"err");
+    setStatus("saved","Leitura do ESP32: "+(e.name==="NetworkError"?"Não foi possível abrir a porta USB. Feche outros gravadores e monitores seriais e tente novamente.":e.message||String(e)),"err");
   }finally{
     try{if(client)await client.close();}
     finally{rtcBusy=false;controls.forEach(([el,disabled])=>el.disabled=disabled);}
